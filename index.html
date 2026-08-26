@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JyHub: just your hub.</title>
+<meta name="description" content="JyHub is an open protocol that lets enterprise systems talk to each other: end-to-end encrypted, invitation-only, federated. Just your hub: take it wherever you want, connect with anyone you want.">
+<style>
+ :root{
+    --bg:#f7f8fc; --panel:#ffffff; --ink:#1c2333; --muted:#5b6478;
+    --brand:#4c5fd5; --brand-2:#7e6bbf; --line:#e3e7f2; --chip:#eef1fb;
+    --post:#4c5fd5; --post-dark:#3a4ab2; --slot:#232a4d; --env:#fffdf5; --env-line:#c9b98a;
+  }
+  @media (prefers-color-scheme: dark){
+   :root{ --bg:#12141c; --panel:#1a1e2a; --ink:#e8ebf5; --muted:#9aa3b8;
+      --brand:#8b9bff; --brand-2:#a596e0; --line:#2a3044; --chip:#232839;
+      --post:#5b6fe0; --post-dark:#48549e; --slot:#10142b; --env:#f4efdf; --env-line:#b3a478; }
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  header{padding:20px 0;border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between}
+  .logo{font-weight:800;font-size:20px;letter-spacing:.5px}
+  .logo em{font-style:normal;color:var(--brand)}
+  .logo span{color:var(--muted);font-weight:500;font-size:13px}
+  .btn{display:inline-block;padding:11px 24px;border-radius:10px;font-size:15px;font-weight:600;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:var(--panel);cursor:pointer}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.ghost{opacity:.65;cursor:default}
+  .nav .btn{padding:8px 18px;font-size:14px}
+  .hero{padding:64px 0 30px;text-align:center}
+  h1{font-size:clamp(34px,6vw,54px);line-height:1.2;font-weight:800}
+  h1 .grad{background:linear-gradient(90deg,var(--brand),var(--brand-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);font-size:17.5px;max-width:640px;margin:18px auto 0}
+  .sub b{color:var(--ink)}
+  section{padding:34px 0}
+  .sec-title{font-size:22px;font-weight:800;margin-bottom:6px;text-align:center}
+  .sec-sub{color:var(--muted);font-size:14.5px;margin-bottom:18px;text-align:center}
+  .postal{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 10px 16px;overflow:hidden}
+  .postal svg{width:100%;height:auto;display:block}
+  .postal .hot{cursor:pointer}
+  .postal .hot:hover .main{stroke:var(--brand);stroke-width:2}
+  .postal g.sel .main{stroke:var(--brand);stroke-width:2.5}
+  .modes{display:flex;align-items:center;gap:8px;padding:8px 8px 4px}
+  .modes .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .modes .seg button{border:0;background:var(--panel);color:var(--muted);padding:8px 22px;font-size:14.5px;font-weight:600;cursor:pointer;font-family:inherit}
+  .modes .seg button.on{background:var(--brand);color:#fff}
+  .modes .replay{margin-left:auto;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:8px;padding:6px 14px;font-size:13px;cursor:pointer;font-family:inherit}
+  .modes .replay:hover{color:var(--brand);border-color:var(--brand)}
+  .chiprow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;padding:0 8px}
+  .chipbtn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:7px 16px;font-size:14px;cursor:pointer;font-family:inherit}
+  .chipbtn:hover{border-color:var(--brand);color:var(--brand)}
+  .chipbtn.sel{background:var(--brand);border-color:var(--brand);color:#fff}
+  .explain{margin:14px 8px 0;background:var(--chip);border:1px solid var(--line);border-radius:12px;padding:16px 20px;min-height:86px}
+  .explain b{display:block;margin-bottom:4px;font-size:15.5px}
+  .explain p{color:var(--muted);font-size:14.5px}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;max-width:920px;margin:0 auto}
+  .grid .span2{grid-column:1/-1}
+  @media (max-width:720px){ .grid{grid-template-columns:1fr} }
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px}
+  .card h3{font-size:17px;margin-bottom:8px}
+  .card p{color:var(--muted);font-size:14.5px}
+  footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:13.5px;text-align:center}
+  footer b{color:var(--ink)}
+  footer a{color:var(--brand);text-decoration:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <div class="logo">Jy<em>Hub</em> <span>just your hub.</span></div>
+    <nav><a class="btn" href="https://github.com/jianyicloud/jyhub">GitHub</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <h1>Just <span class="grad">your</span> hub.</h1>
+    <p class="sub">An open protocol that lets enterprise systems talk to each other:
+      end-to-end encrypted, invitation-only, federated.<br>
+      <b>Take it wherever you want. Connect with anyone you want.</b></p>
+  </div>
+
+  <section id="how">
+    <div class="sec-title">One picture</div>
+    <div class="sec-sub">First see how a connection is made, then how data flows: click anything to learn what it is.</div>
+    <div class="postal">
+      <div class="modes">
+        <div class="seg">
+          <button id="mode-connect" class="on" onclick="setMode('connect')">① Make a connection</button>
+          <button id="mode-data" onclick="setMode('data')">② Send data</button>
+        </div>
+        <button class="replay" onclick="replay()">↻ Replay</button>
+      </div>
+      <svg viewBox="0 0 920 300" xmlns="http://www.w3.org/2000/svg" aria-label="How JyHub works">
+        <g id="el-invite" class="hot">
+          <path class="main" d="M175 54 C 350 24 570 24 745 54" fill="none" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="5 6"/>
+          <text x="125" y="58" font-size="30">🧑‍💼</text>
+          <text x="755" y="58" font-size="30">🧑‍💼</text>
+          <text x="460" y="16" font-size="13" fill="var(--muted)" text-anchor="middle">🪪 A business card and a handshake: it all starts with people</text>
+        </g>
+
+        <g id="el-sysC" class="hot" style="display:none">
+          <rect class="main" x="762" y="30" width="126" height="46" rx="10" fill="var(--chip)" stroke="var(--line)" stroke-width="1.5"/>
+          <text x="825" y="59" font-size="13.5" font-weight="700" fill="var(--ink)" text-anchor="middle">👥 Partner system</text>
+        </g>
+
+        <g id="el-sysA" class="hot">
+          <rect class="main" x="40" y="120" width="175" height="112" rx="14" fill="var(--chip)" stroke="var(--line)" stroke-width="1.5"/>
+          <text x="127" y="155" font-size="17" font-weight="700" fill="var(--ink)" text-anchor="middle">Your system</text>
+          <text x="127" y="180" font-size="12.5" fill="var(--muted)" text-anchor="middle">ERP · CRM · in-house</text>
+          <text x="127" y="212" font-size="12.5" fill="var(--brand)" text-anchor="middle">plaintext lives only here</text>
+        </g>
+
+        <g id="el-sysB" class="hot">
+          <rect class="main" x="705" y="120" width="175" height="112" rx="14" fill="var(--chip)" stroke="var(--line)" stroke-width="1.5"/>
+          <text x="792" y="155" font-size="17" font-weight="700" fill="var(--ink)" text-anchor="middle">Their system</text>
+          <text x="792" y="180" font-size="12.5" fill="var(--muted)" text-anchor="middle">customer · supplier · partner</text>
+          <text x="792" y="212" font-size="12.5" fill="var(--brand)" text-anchor="middle">decrypted only at home</text>
+        </g>
+
+        <g id="el-hubA" class="hot">
+          <rect class="main" x="305" y="140" width="64" height="118" rx="12" fill="var(--post)"/>
+          <rect x="299" y="128" width="76" height="20" rx="10" fill="var(--post-dark)"/>
+          <rect x="317" y="166" width="40" height="9" rx="4" fill="var(--slot)"/>
+          <text x="337" y="212" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">Hub 1</text>
+          <text x="337" y="232" font-size="10.5" fill="#dfe4ff" text-anchor="middle">courier</text>
+          <text id="reg-A" x="337" y="250" font-size="9.5" fill="#dfe4ff" text-anchor="middle" style="display:none">📇 peer registered</text>
+          <text x="337" y="282" font-size="12" fill="var(--muted)" text-anchor="middle">the hub you chose</text>
+        </g>
+
+        <g id="el-hubB" class="hot">
+          <rect class="main" x="551" y="140" width="64" height="118" rx="12" fill="var(--post)"/>
+          <rect x="545" y="128" width="76" height="20" rx="10" fill="var(--post-dark)"/>
+          <rect x="563" y="166" width="40" height="9" rx="4" fill="var(--slot)"/>
+          <text x="583" y="212" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">Hub 2</text>
+          <text x="583" y="232" font-size="10.5" fill="#dfe4ff" text-anchor="middle">courier</text>
+          <text id="reg-B" x="583" y="250" font-size="9.5" fill="#dfe4ff" text-anchor="middle" style="display:none">📇 peer registered</text>
+          <text x="583" y="282" font-size="12" fill="var(--muted)" text-anchor="middle">their hub: maybe a different one</text>
+        </g>
+
+        <line x1="40" y1="262" x2="880" y2="262" stroke="var(--line)" stroke-width="1.2"/>
+
+        <g id="door-A" class="hot">
+          <rect class="main" x="399" y="148" width="28" height="42" rx="5" fill="var(--panel)" stroke="var(--line)" stroke-width="1.6"/>
+          <text x="413" y="176" font-size="15" text-anchor="middle">🚪</text>
+          <text id="door-A-lbl" x="413" y="204" font-size="9.5" fill="var(--muted)" text-anchor="middle">closed</text>
+        </g>
+        <g id="door-B" class="hot">
+          <rect class="main" x="493" y="148" width="28" height="42" rx="5" fill="var(--panel)" stroke="var(--line)" stroke-width="1.6"/>
+          <text x="507" y="176" font-size="15" text-anchor="middle">🚪</text>
+          <text id="door-B-lbl" x="507" y="204" font-size="9.5" fill="var(--muted)" text-anchor="middle">closed</text>
+        </g>
+
+        <g id="el-lockA" class="hot" transform="translate(262 178)" style="display:none">
+          <circle r="16" fill="var(--panel)" stroke="var(--brand)" stroke-width="1.6"/>
+          <text y="6" font-size="16" text-anchor="middle">🔒</text>
+        </g>
+        <g id="el-lockB" class="hot" transform="translate(658 178)" style="display:none">
+          <circle r="16" fill="var(--panel)" stroke="var(--brand)" stroke-width="1.6"/>
+          <text y="6" font-size="16" text-anchor="middle">🔒</text>
+        </g>
+
+        <g id="tokens"></g>
+        <g id="flashes"></g>
+      </svg>
+
+      <div class="chiprow" id="chiprow" style="display:none">
+        <button class="chipbtn" data-k="chat">💬 Chat</button>
+        <button class="chipbtn" data-k="room">👥 Group</button>
+        <button class="chipbtn" data-k="task">✅ Tasks</button>
+        <button class="chipbtn" data-k="cal">📅 Calendar</button>
+        <button class="chipbtn" data-k="file">📎 Files</button>
+        <button class="chipbtn" data-k="card">🗂 Data cards</button>
+        <button class="chipbtn" data-k="flow">🔁 Workflow</button>
+        <button class="chipbtn" data-k="diy">⚙️ Your own protocol</button>
+      </div>
+
+      <div class="explain" id="explain">
+        <b id="ex-t">This is a postal service for enterprise systems</b>
+        <p id="ex-p">A letter leaves your system, passes two couriers, and arrives inside the other system: sealed the whole way; the couriers can't open it. Watch ① first, then switch to ② and try each kind of envelope.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-title">Why JyHub</div>
+    <div class="grid">
+      <div class="card"><h3>♾️ Integrate once, enjoy forever</h3>
+        <p>You integrate with the protocol exactly once. After that, any number of customers,
+        suppliers and partners connect the same way: wherever their system runs, in-house or not.
+        Everyone speaks the same protocol; being able to talk is only one door away.</p></div>
+      <div class="card"><h3>🕊️ No one can lock you in</h3>
+        <p>Your identity comes from your own domain. Like e-mail, you can host at any hub,
+        move away at any time: the other side won't even notice: or run your own hub,
+        even run it as a business. The hub protocol is open; every protocol inside it is open too,
+        commercial use included. No one can lock you in: you belong to yourself.</p></div>
+      <div class="card"><h3>🔐 Your data is yours alone</h3>
+        <p>Everything travels end-to-end encrypted: hubs never see your data: not even what
+        kind of data it is. Everything lives in the two systems at the ends; a hub is a courier,
+        not a warehouse. Imagine that: every chat, task and document with your customers
+        stays in <i>your</i> system: not on some chat platform.</p></div>
+      <div class="card"><h3>🕶️ Private by design</h3>
+        <p>The other side's hub doesn't know who you really are; no hub knows what you send,
+        not even the type. Connections are invitation-only: no door, no delivery: so there is
+        no spam, no phishing. And you can revoke any connection at any time.</p></div>
+      <div class="card span2"><h3>🛡️ Your system stays closed</h3>
+        <p>Once connected, your system needs no public IP, no open ports, accepts no inbound
+        requests: just one outbound connection to your hub. A VPN hands out network passes;
+        a public API hangs a door on the internet; JyHub has no door at all: only a mailbox.
+        Cryptography is standard building blocks only, algorithms fixed, no downgrade.
+        And there is a fixed protocol but no fixed implementation: little for attackers to aim at.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-title">Compared with…</div>
+    <div class="grid">
+      <div class="card"><h3>vs. HTTPS APIs</h3>
+        <p>HTTPS encrypts the road: your data is plaintext the moment it reaches their server,
+        and every pair of companies still hand-builds auth, retries, receipts and formats.
+        JyHub encrypts the letter itself, and delivery, invitations and receipts come built in.</p></div>
+      <div class="card"><h3>vs. E-mail</h3>
+        <p>JyHub replaces the half of e-mail you were forced into: formal traffic between
+        known partners. That half gets bound identities, verifiable receipts and structured
+        data instead of free text: and spam simply cannot exist here.</p></div>
+      <div class="card"><h3>vs. Signal / Matrix</h3>
+        <p>They secure people chatting; JyHub connects systems doing business. Members are
+        companies, not employees: hiring and phone changes are nobody's protocol event.
+        Rooms are invisible to hubs, and your identity is your domain, not your server.</p></div>
+      <div class="card"><h3>vs. Blockchain</h3>
+        <p>Consensus is for strangers who trust nobody: your counterpart is someone you
+        already do business with. Federation delivers the real goal, no lock-in,
+        without paying for consensus. Nobody sends e-mail on a blockchain.</p></div>
+      <div class="card"><h3>vs. Tor &amp; anonymity networks</h3>
+        <p>JyHub is not an anonymity net: it is minimal disclosure between named parties.
+        Hubs see who-with-whom (honestly declared) but never the content, not even its type:
+        unlinkable aliases outside, full accountability inside.</p></div>
+      <div class="card"><h3>vs. VPN &amp; point-to-point</h3>
+        <p>A VPN joins networks and inherits their risks; JyHub joins businesses with zero
+        network adjacency. Direct integrations are N×M custom builds: with one protocol
+        you integrate once and reach everyone.</p></div>
+    </div>
+  </section>
+
+  <section style="text-align:center;padding-bottom:64px">
+    <a class="btn primary" href="https://github.com/jianyicloud/jyhub">GitHub</a>
+    <span class="btn ghost">Specification: coming soon</span>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <b>JyHub</b> (简易Hub) · an open protocol · created by <a href="https://www.jianyicloud.com">JianYi Cloud</a>
+  </div>
+</footer>
+
+<script>
+  var EXPLAIN = {
+    'el-sysA': ['Your system', 'Plaintext exists only here. Messages are encrypted before they leave, and incoming mail is decrypted only after it arrives: nobody on the way can read anything. Integration: your existing ERP/CRM/in-house system plus one connector module.'],
+    'el-sysB': ['Their system', 'A customer, supplier or partner. They don’t need your software or your hub provider: any system on any hub can talk to you.'],
+    'el-sysC': ['Partner system', 'A third party you invited into the group. The room lives in the owner’s system; the owner relays for everyone: being in a room doesn’t make you contacts.'],
+    'el-hubA': ['Your hub (gatekeeper + courier)', 'Every incoming letter is checked at the door first: if you haven’t opened a door, nobody’s mail gets in: spam dies at the doorstep. Once opened, the door only admits the one party bound to it. Your hub knows you, but not who the other side really is (it only sees an internal id), and it can never open the letters.'],
+    'el-hubB': ['Their hub', 'They may use a different provider, or self-host: the protocol is open and hubs inter-deliver, like e-mail providers do. It doesn’t know your real identity either; it only sees one internal id of yours.'],
+    'el-invite': ['Invitation = agreeing to open doors', 'People exchange business cards first (jyhub:your-domain), then each side tells its own hub: “open a door for them”. An invitation is nothing more than agreeing to open doors: no door, not a single byte gets in.'],
+    'door-A': ['The door you open for them (inbound)', 'Every incoming letter must pass this door: closed = nothing gets in, from anyone; open = only the one party bound to it. Outgoing mail never passes a door: doors guard inbound only. This is “uninvited can’t enter” in physical form.'],
+    'door-B': ['The door they open for you (inbound)', 'Your mail enters their home only if they opened a door for you: it’s symmetric: each side decides who may come in; no one can force the other.'],
+    'el-lockA': ['The lock you gave them', 'Everything they send you is sealed with the lock you handed over: only you can open it. Everything you send is sealed with theirs: only they can open it. Couriers, networks, anyone in between: all they ever see is “??”.'],
+    'el-lockB': ['The lock they gave you', 'The pair of the other one: your outgoing mail is sealed with it, only they can open; their mail to you is sealed with yours, only you can open.'],
+    'chat': ['💬 Chat', 'Instant messages, IM-fast: but the other side is another company’s system: messages land in their workspace and are stored in both systems, yours and theirs.'],
+    'room': ['👥 Group', 'A three-party project room: you, them, and a partner you brought in. The room lives in the owner’s system; the owner relays, each recipient individually encrypted: being in a room doesn’t make you contacts.'],
+    'task': ['✅ Tasks', 'Assign a to-do straight into their system: they work on it, and the status flows back automatically: no chasing over chat apps.'],
+    'cal': ['📅 Calendar', 'Cross-company scheduling without the back-and-forth: an invite lands in their calendar; once accepted, both calendars stay in sync: reschedules and cancellations included.'],
+    'file': ['📎 Files', 'Contracts, drawings, statements: encrypted straight into their system’s archive, never resting on any middleman’s disk.'],
+    'card': ['🗂 Data cards', 'Structured documents (a reconciliation request, an order, a quote): imported field-by-field into their system. Not an e-mail somebody has to read and re-type.'],
+    'flow': ['🔁 Workflow', 'You send a request; they run their own internal approval (a black box to you) and send back only the result; your system automatically takes the next step. Two companies never share a workflow: only the touchpoint is standardized.'],
+    'diy': ['⚙️ Your own protocol', 'The protocol is open all the way down: two companies can define their own envelope kinds: industry documents, device data, anything. Transport supports it natively, and the hub never needs to know what it is. Extensions that gain adoption can graduate into recommended, then common protocols.']
+  };
+  var curSel = null;
+  function explain(key, el){
+    var e = EXPLAIN[key]; if(!e) return;
+    narrate(e[0], e[1]);
+    if(curSel) curSel.classList.remove('sel');
+    curSel = el || null;
+    if(curSel) curSel.classList.add('sel');
+  }
+  function narrate(t, p){
+    document.getElementById('ex-t').textContent = t;
+    document.getElementById('ex-p').textContent = p;
+  }
+  ['el-sysA','el-sysB','el-sysC','el-hubA','el-hubB','el-invite','el-lockA','el-lockB','door-A','door-B'].forEach(function(id){
+    document.getElementById(id).addEventListener('click', function(){ explain(id, this); });
+  });
+
+  var SVGNS='http://www.w3.org/2000/svg';
+  var tokensLayer=document.getElementById('tokens'), flashLayer=document.getElementById('flashes');
+  var runSeq=0;
+  var PT={A:[222,186], B:[698,186], hA:[337,148], hB:[583,148], lockA:[262,178], lockB:[658,178], dA:[413,168], dB:[507,168], C:[825,80]};
+  function setDoors(state){
+    var t = state==='closed' ? 'closed': state==='open' ? 'open · them only': 'bound';
+    document.getElementById('door-A-lbl').textContent = t;
+    document.getElementById('door-B-lbl').textContent = t;
+  }
+  function setBadgeText(t){
+    document.getElementById('reg-A').textContent = t;
+    document.getElementById('reg-B').textContent = t;
+  }
+  function setRegs(show){
+    document.getElementById('reg-A').style.display = show?'':'none';
+    document.getElementById('reg-B').style.display = show?'':'none';
+  }
+  function setLocks(show){
+    document.getElementById('el-lockA').style.display = show?'':'none';
+    document.getElementById('el-lockB').style.display = show?'':'none';
+  }
+  function cancelRuns(){ runSeq++; tokensLayer.innerHTML=''; flashLayer.innerHTML=''; }
+  function mkToken(label){
+    var g=document.createElementNS(SVGNS,'g');
+    var r=document.createElementNS(SVGNS,'rect');
+    var t=document.createElementNS(SVGNS,'text');
+    t.setAttribute('text-anchor','middle'); t.setAttribute('y','5'); t.setAttribute('font-size','13'); t.setAttribute('fill','var(--ink)');
+    t.textContent=label;
+    g.appendChild(r); g.appendChild(t); tokensLayer.appendChild(g);
+    function fit(){ var w=Math.max(t.getBBox().width+22,40);
+      r.setAttribute('x',-w/2); r.setAttribute('y',-14); r.setAttribute('width',w); r.setAttribute('height',28);
+      r.setAttribute('rx',14); r.setAttribute('fill','var(--panel)'); r.setAttribute('stroke','var(--env-line)'); r.setAttribute('stroke-width','1.3'); }
+    fit();
+    return { g:g, set:function(l){ t.textContent=l; fit(); }, remove:function(){ g.remove(); } };
+  }
+  function fly(id, label, pts, legMs){
+    legMs = legMs || 850;
+    return new Promise(function(res){
+      var tok=mkToken(label), seg=0, t0=null;
+      function step(ts){
+        if(id!==runSeq){ tok.remove(); res(false); return; }
+        if(t0===null) t0=ts;
+        var t=Math.min((ts-t0)/legMs,1), a=pts[seg], b=pts[seg+1];
+        var k=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+        var x=a[0]+(b[0]-a[0])*k, y=a[1]+(b[1]-a[1])*k - Math.sin(Math.PI*t)*16;
+        tok.g.setAttribute('transform','translate('+x+' '+y+')');
+        if(t>=1){ seg++; t0=null; if(seg>=pts.length-1){ tok.remove(); res(true); return; } }
+        requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+  }
+  function flash(id, x, y, text, ms){
+    if(id!==runSeq) return;
+    var t=document.createElementNS(SVGNS,'text');
+    t.setAttribute('x',x); t.setAttribute('y',y); t.setAttribute('font-size','12.5');
+    t.setAttribute('fill','var(--brand)'); t.setAttribute('text-anchor','middle'); t.setAttribute('font-weight','700');
+    t.textContent=text; flashLayer.appendChild(t);
+    setTimeout(function(){ t.remove(); }, ms||2200);
+  }
+  function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  async function sealedFly(id, label, opts){
+    opts=opts||{};
+    if(opts.reverse){ setTimeout(function(){ flash(id,413,138,'door ✓',800); },1600); }
+    else { setTimeout(function(){ flash(id,507,138,'door ✓',800); },1600); }
+    if(opts.reverse){
+      if(!await fly(id, label, [PT.B, PT.lockB])) return false;
+      if(!await fly(id, '?? 🔒', [PT.lockB, PT.hB, PT.hA, PT.lockA])) return false;
+      return fly(id, label, [PT.lockA, PT.A]);
+    }
+    if(!await fly(id, label, [PT.A, PT.lockA])) return false;
+    if(!await fly(id, '?? 🔒', [PT.lockA, PT.hA, PT.hB, PT.lockB])) return false;
+    return fly(id, label, [PT.lockB, opts.to==='C'?PT.C:PT.B]);
+  }
+
+  var mode='connect', curChip='chat';
+  function setMode(m){
+    mode=m; cancelRuns();
+    document.getElementById('mode-connect').classList.toggle('on', m==='connect');
+    document.getElementById('mode-data').classList.toggle('on', m==='data');
+    document.getElementById('el-invite').style.display = m==='connect'?'':'none';
+    document.getElementById('chiprow').style.display = m==='data'?'':'none';
+    document.getElementById('el-sysC').style.display='none';
+    if(m==='connect'){ setLocks(false); setRegs(false); playConnect(); }
+    else { setLocks(true); setDoors('bound'); setBadgeText('📇 peer registered'); setRegs(true); playChip(curChip); }
+  }
+  function replay(){ cancelRuns(); if(mode==='connect'){ setLocks(false); setRegs(false); playConnect(); } else playChip(curChip); }
+
+  async function playConnect(){
+    var id=++runSeq;
+    setLocks(false); setRegs(false); setDoors('closed');
+    narrate('The gatekeeper', 'A hub is first of all a gatekeeper: every mailbox has an inbound door. No door opened: nobody’s mail gets in. Watch an uninvited message:');
+    if(!await fly(id, '✉️ stranger’s message', [[560,60],[413,150]], 1100)) return;
+    flash(id, 413, 132, '❌ no door · rejected', 2000);
+    await sleep(1600); if(id!==runSeq) return;
+    narrate('① A business card', 'It all starts with people: they hand you a card that carries nothing but an identity (jyhub:their-domain): pure identity, zero secrets, safe to print anywhere.');
+    if(!await fly(id, '🪪 jyhub:their-domain', [[745,54],[175,54]], 1500)) return;
+    await sleep(400); if(id!==runSeq) return;
+    narrate('② Agree to open doors', 'Each side tells its own hub: “open a door for them”. Yours is a bootstrap door: it only awaits first contact from their hub, for 10 minutes. An invitation is nothing more than agreeing to open doors.');
+    await Promise.all([
+      fly(id, '🚪 open (their hub · 10 min)', [PT.A, PT.hA], 900),
+      fly(id, '🚪 open (bound to you)', [PT.B, PT.hB], 900)
+    ]);
+    if(id!==runSeq) return;
+    setDoors('open');
+    await sleep(900); if(id!==runSeq) return;
+    narrate('③ First contact passes the door', 'Their first letter arrives. The gatekeeper checks the door: right origin ✓, inside the window ✓ → admitted, and the door is bound to them: exclusive from now on.');
+    if(!await fly(id, '✉️ first contact (sealed · minimal)', [PT.B, PT.hB, PT.dA, PT.hA, PT.A])) return;
+    document.getElementById('door-A-lbl').textContent='bound';
+    flash(id, 413, 132, 'door ✓ bound (exclusive)', 2400);
+    await sleep(1200); if(id!==runSeq) return;
+    narrate('④ Confirm + exchange locks', 'You glance at the prompt: “domain X (on hub Y) requests a connection”: that’s them ✓, confirm. Locks are exchanged (keys agreed), registered on both sides.');
+    await Promise.all([
+      fly(id, '🔐 your lock', [PT.A, PT.hA, PT.hB, PT.B]),
+      fly(id, '🔐 their lock', [PT.B, PT.hB, PT.hA, PT.A])
+    ]);
+    if(id!==runSeq) return;
+    setLocks(true); setDoors('bound'); setBadgeText('📇 peer registered'); setRegs(true);
+    await sleep(1000); if(id!==runSeq) return;
+    narrate('⑤ Try a message', '“Hello” turns into “??” the moment it leaves: the gatekeeper checks the door, the courier just carries: it becomes “Hello” again only inside their home.');
+    await sealedFly(id, '“Hello”');
+    if(id!==runSeq) return;
+    narrate('Connected ✓', 'From now on every letter passes the gatekeeper first: no door, no delivery: and only then the locks. Switch to “② Send data” to try each kind of envelope.');
+  }
+
+  async function playChip(k){
+    curChip=k; var id=++runSeq;
+    var e=EXPLAIN[k]; narrate(e[0], e[1]);
+    document.getElementById('el-sysC').style.display = k==='room' ? '': 'none';
+    if(k==='chat'){
+      if(!await sealedFly(id, '“Hi: did the order arrive?”')) return;
+      await sleep(700); if(id!==runSeq) return;
+      if(!await sealedFly(id, '✔ read', {reverse:true})) return;
+      flash(id, 127, 108, 'stored on both sides · read ✓');
+    } else if(k==='room'){
+      if(!await sealedFly(id, '“@partner drawings updated”')) return;
+      flash(id, 792, 108, 'owner relays ↗');
+      if(!await fly(id, '?? 🔒', [PT.B, PT.hB, PT.C])) return;
+      flash(id, 825, 112, 'partner got it ✓');
+    } else if(k==='task'){
+      if(!await sealedFly(id, '✅ task: review contract')) return;
+      flash(id, 792, 108, 'into their to-dos ✓');
+      await sleep(900); if(id!==runSeq) return;
+      if(!await sealedFly(id, '✔ status: done', {reverse:true})) return;
+      flash(id, 127, 108, 'status flows back ✓');
+    } else if(k==='cal'){
+      if(!await sealedFly(id, '📅 invite: Thu 14:00 review')) return;
+      flash(id, 792, 108, 'into their calendar ✓');
+      await sleep(900); if(id!==runSeq) return;
+      if(!await sealedFly(id, '✔ accepted', {reverse:true})) return;
+      flash(id, 127, 108, 'calendars in sync ✓');
+    } else if(k==='file'){
+      if(!await sealedFly(id, '📎 contract-v3.pdf')) return;
+      flash(id, 792, 108, 'filed ✓');
+    } else if(k==='card'){
+      if(!await sealedFly(id, '🗂 reconciliation (structured)')) return;
+      flash(id, 792, 108, 'fields imported ✓');
+    } else if(k==='flow'){
+      if(!await sealedFly(id, '🗂 request')) return;
+      flash(id, 792, 108, 'their internal process…', 2600);
+      await sleep(2200); if(id!==runSeq) return;
+      if(!await sealedFly(id, '✅ result: approved', {reverse:true})) return;
+      flash(id, 127, 108, 'next step triggered ✓');
+    } else if(k==='diy'){
+      if(!await sealedFly(id, '⚙️ your own envelope kind')) return;
+      flash(id, 460, 110, 'the hub has no idea what this is');
+    }
+  }
+  document.getElementById('chiprow').addEventListener('click', function(ev){
+    var b = ev.target.closest('.chipbtn'); if(!b) return;
+    if(curSel) curSel.classList.remove('sel');
+    curSel=b; b.classList.add('sel');
+    cancelRuns(); playChip(b.dataset.k);
+  });
+
+  setMode('connect');
+</script>
+</body>
+</html>

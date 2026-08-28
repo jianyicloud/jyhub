@@ -262,7 +262,7 @@
     'el-sysC': ['Partner system', 'A third party you invited into the group. The room lives in the owner’s system; the owner relays for everyone: being in a room doesn’t make you contacts.'],
     'el-hubA': ['Your hub (gatekeeper + courier)', 'Every incoming letter is checked at the door first: if you haven’t opened a door, nobody’s mail gets in: spam dies at the doorstep. Once opened, the door only admits the one party bound to it. Your hub knows you, but not who the other side really is (it only sees an internal id), and it can never open the letters.'],
     'el-hubB': ['Their hub', 'They may use a different provider, or self-host: the protocol is open and hubs inter-deliver, like e-mail providers do. It doesn’t know your real identity either; it only sees one internal id of yours.'],
-    'el-invite': ['Invitation = agreeing to open doors', 'People exchange business cards first (jyhub:your-domain), then each side tells its own hub: “open a door for them”. An invitation is nothing more than agreeing to open doors: no door, not a single byte gets in.'],
+    'el-invite': ['Invitation = identity + lock + signature', 'A signed invitation carries the sender’s identity (jyhub:their-domain) and public lock. You verify the signature against their public record, then answer with first contact carrying your lock: two letters, keys exchanged, doors bound.'],
     'door-A': ['The door you open for them (inbound)', 'Every incoming letter must pass this door: closed = nothing gets in, from anyone; open = only the one party bound to it. Outgoing mail never passes a door: doors guard inbound only. This is “uninvited can’t enter” in physical form.'],
     'door-B': ['The door they open for you (inbound)', 'Your mail enters their home only if they opened a door for you: it’s symmetric: each side decides who may come in; no one can force the other.'],
     'el-lockA': ['The lock you gave them', 'Everything they send you is sealed with the lock you handed over: only you can open it. Everything you send is sealed with theirs: only they can open it. Couriers, networks, anyone in between: all they ever see is “??”.'],
@@ -387,31 +387,27 @@
     if(!await fly(id, '✉️ stranger’s message', [[560,60],[413,150]], 1100)) return;
     flash(id, 413, 132, '❌ no door · rejected', 2000);
     await sleep(1600); if(id!==runSeq) return;
-    narrate('① A business card', 'It all starts with people: they hand you a card that carries nothing but an identity (jyhub:their-domain): pure identity, zero secrets, safe to print anywhere.');
-    if(!await fly(id, '🪪 jyhub:their-domain', [[745,54],[175,54]], 1500)) return;
-    await sleep(400); if(id!==runSeq) return;
-    narrate('② Agree to open doors', 'Each side tells its own hub: “open a door for them”. Yours is a bootstrap door: it only awaits first contact from their hub, for 10 minutes. An invitation is nothing more than agreeing to open doors.');
+    narrate('① A signed invitation (their lock rides along)', 'It all starts with people: they send you an invitation. It carries their identity (jyhub:their-domain) and their public lock, and it is signed. At the same moment their hub opens a bootstrap door: awaiting your first contact, for a short window.');
     await Promise.all([
-      fly(id, '🚪 open (their hub · 10 min)', [PT.A, PT.hA], 900),
-      fly(id, '🚪 open (bound to you)', [PT.B, PT.hB], 900)
+      fly(id, '🪪🔐 signed invite (lock inside)', [[745,54],[175,54]], 1500),
+      fly(id, '🚪 open (short window)', [PT.B, PT.hB], 900)
     ]);
     if(id!==runSeq) return;
-    setDoors('open');
-    await sleep(900); if(id!==runSeq) return;
-    narrate('③ First contact passes the door', 'Their first letter arrives. The gatekeeper checks the door: right origin ✓, inside the window ✓ → admitted, and the door is bound to them: exclusive from now on.');
-    if(!await fly(id, '✉️ first contact (sealed · minimal)', [PT.B, PT.hB, PT.dA, PT.hA, PT.A])) return;
+    document.getElementById('door-B-lbl').textContent='open · window';
+    await sleep(600); if(id!==runSeq) return;
+    narrate('② Verify, confirm, first contact (your lock rides back)', 'Your system checks the signature against their public record: really them ✓, addressed to you ✓, nothing tampered ✓. You confirm: your hub opens a door bound to them, and your first contact: carrying your lock: passes their door, which binds to you exclusively.');
+    if(!await fly(id, '🚪 open (bound to them)', [PT.A, PT.hA], 900)) return;
     document.getElementById('door-A-lbl').textContent='bound';
-    flash(id, 413, 132, 'door ✓ bound (exclusive)', 2400);
+    if(!await fly(id, '✉️🔐 first contact (your lock inside)', [PT.A, PT.hA, PT.dB, PT.hB, PT.B])) return;
+    document.getElementById('door-B-lbl').textContent='bound';
+    flash(id, 507, 132, 'door ✓ bound (exclusive)', 2400);
     await sleep(1200); if(id!==runSeq) return;
-    narrate('④ Confirm + exchange locks', 'You glance at the prompt: “domain X (on hub Y) requests a connection”: that’s them ✓, confirm. Locks are exchanged (keys agreed), registered on both sides.');
-    await Promise.all([
-      fly(id, '🔐 your lock', [PT.A, PT.hA, PT.hB, PT.B]),
-      fly(id, '🔐 their lock', [PT.B, PT.hB, PT.hA, PT.A])
-    ]);
-    if(id!==runSeq) return;
+    narrate('③ Two letters: keys done', 'That is the whole key exchange: their lock rode the invitation, yours rode first contact. No third message needed. A session key is delivered and immediately rotated: then both sides switch to fresh aliases and retire everything that ever touched the outside world.');
+    if(!await fly(id, '🗝 session key · then rotate ↻', [PT.B, PT.hB, PT.hA, PT.A])) return;
+    flash(id, 460, 110, 'fresh aliases · old doors retired ✓', 2200);
     setLocks(true); setDoors('bound'); setBadgeText('📇 peer registered'); setRegs(true);
     await sleep(1000); if(id!==runSeq) return;
-    narrate('⑤ Try a message', '“Hello” turns into “??” the moment it leaves: the gatekeeper checks the door, the courier just carries: it becomes “Hello” again only inside their home.');
+    narrate('④ Try a message', '“Hello” turns into “??” the moment it leaves: the gatekeeper checks the door, the courier just carries: it becomes “Hello” again only inside their home.');
     await sealedFly(id, '“Hello”');
     if(id!==runSeq) return;
     narrate('Connected ✓', 'From now on every letter passes the gatekeeper first: no door, no delivery: and only then the locks. Switch to “② Send data” to try each kind of envelope.');
